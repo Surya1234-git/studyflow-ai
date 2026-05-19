@@ -1,0 +1,148 @@
+// DeadlineManager.tsx
+// Place this file in: C:\Users\surya\studyflow-ai\components\DeadlineManager.tsx
+
+'use client';
+import { useState, useEffect } from 'react';
+import { getDeadlines, addDeadline, deleteDeadline, Deadline } from '../lib/storage';
+export default function DeadlineManager() {
+  const [deadlines, setDeadlines] = useState<Deadline[]>([]);
+  const [showForm, setShowForm] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newDueDate, setNewDueDate] = useState('');
+  const [newPriority, setNewPriority] = useState<'high' | 'medium' | 'low'>('medium');
+
+  useEffect(() => {
+    setDeadlines(getDeadlines());
+  }, []);
+
+  const handleAdd = () => {
+    if (!newTitle || !newDueDate) {
+      alert('Please fill in both title and due date');
+      return;
+    }
+
+    const deadline: Deadline = {
+      id: Date.now().toString(),
+      title: newTitle,
+      dueDate: newDueDate,
+      priority: newPriority,
+      estimatedHours: 2,
+      completed: false
+    };
+
+    addDeadline(deadline);
+    setDeadlines(getDeadlines());
+    setShowForm(false);
+    setNewTitle('');
+    setNewDueDate('');
+    setNewPriority('medium');
+  };
+
+  const handleDelete = (id: string) => {
+    if (confirm('Delete this deadline?')) {
+      deleteDeadline(id);
+      setDeadlines(getDeadlines());
+    }
+  };
+
+  const getPriorityColor = (priority: string) => {
+    if (priority === 'high') return 'text-red-600 bg-red-50';
+    if (priority === 'medium') return 'text-yellow-600 bg-yellow-50';
+    return 'text-green-600 bg-green-50';
+  };
+
+  const sortedDeadlines = [...deadlines].sort((a, b) => 
+    new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime()
+  );
+
+  return (
+    <div className="bg-white rounded-xl p-5 shadow-sm border">
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-lg font-semibold">📋 Deadlines</h2>
+        <button 
+          onClick={() => setShowForm(!showForm)}
+          className="text-sm bg-blue-600 text-white px-3 py-1 rounded-lg hover:bg-blue-700"
+        >
+          + Add Deadline
+        </button>
+      </div>
+
+      {showForm && (
+        <div className="mb-4 p-3 bg-gray-50 rounded-lg space-y-2">
+          <input
+            type="text"
+            placeholder="Assignment title (e.g., Math Homework)"
+            value={newTitle}
+            onChange={(e) => setNewTitle(e.target.value)}
+            className="w-full p-2 border rounded"
+          />
+          <input
+            type="date"
+            value={newDueDate}
+            onChange={(e) => setNewDueDate(e.target.value)}
+            className="w-full p-2 border rounded"
+          />
+          <select 
+            value={newPriority}
+            onChange={(e) => setNewPriority(e.target.value as 'high' | 'medium' | 'low')}
+            className="w-full p-2 border rounded"
+          >
+            <option value="high">🔴 High Priority</option>
+            <option value="medium">🟡 Medium Priority</option>
+            <option value="low">🟢 Low Priority</option>
+          </select>
+          <div className="flex gap-2">
+            <button 
+              onClick={handleAdd}
+              className="flex-1 bg-green-600 text-white py-2 rounded hover:bg-green-700"
+            >
+              Save
+            </button>
+            <button 
+              onClick={() => setShowForm(false)}
+              className="flex-1 bg-gray-300 text-gray-700 py-2 rounded hover:bg-gray-400"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="space-y-2">
+        {sortedDeadlines.length === 0 ? (
+          <p className="text-gray-400 text-sm text-center py-4">
+            No deadlines yet. Click "+ Add Deadline" to get started.
+          </p>
+        ) : (
+          sortedDeadlines.map(deadline => (
+            <div key={deadline.id} className="flex justify-between items-center p-3 border rounded-lg hover:bg-gray-50">
+              <div className="flex-1">
+                <p className="font-medium">{deadline.title}</p>
+                <p className="text-xs text-gray-500">
+                  Due: {new Date(deadline.dueDate).toLocaleDateString()}
+                </p>
+              </div>
+              <div className="flex gap-2 items-center">
+                <span className={`text-xs px-2 py-1 rounded ${getPriorityColor(deadline.priority)}`}>
+                  {deadline.priority}
+                </span>
+                <button 
+                  onClick={() => handleDelete(deadline.id)}
+                  className="text-red-500 hover:text-red-700 text-lg font-bold px-2"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {sortedDeadlines.length > 0 && (
+        <div className="mt-3 text-xs text-gray-400 text-center">
+          {sortedDeadlines.length} deadline{sortedDeadlines.length !== 1 ? 's' : ''} total
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,152 @@
+// storage.ts
+// Place this file in: C:\Users\surya\studyflow-ai\lib\storage.ts
+
+export type Deadline = {
+  id: string;
+  title: string;
+  dueDate: string;
+  priority: 'high' | 'medium' | 'low';
+  estimatedHours: number;
+  completed: boolean;
+};
+
+export type DailyLog = {
+  date: string;
+  plannedHours: number;
+  completedHours: number;
+  energyLevel: 'low' | 'medium' | 'high';
+  tasksDone: string[];
+};
+
+export type UserPreferences = {
+  wakeTime: string;
+  sleepTime: string;
+  defaultStudyHours: number;
+};
+
+// ============================================
+// DEADLINE FUNCTIONS
+// ============================================
+
+export function getDeadlines(): Deadline[] {
+  const stored = localStorage.getItem('studyflow_deadlines');
+  if (!stored) return [];
+  return JSON.parse(stored);
+}
+
+export function addDeadline(deadline: Deadline): void {
+  const deadlines = getDeadlines();
+  deadlines.push(deadline);
+  localStorage.setItem('studyflow_deadlines', JSON.stringify(deadlines));
+}
+
+export function deleteDeadline(id: string): void {
+  const deadlines = getDeadlines();
+  const filtered = deadlines.filter(d => d.id !== id);
+  localStorage.setItem('studyflow_deadlines', JSON.stringify(filtered));
+}
+
+export function updateDeadline(id: string, updates: Partial<Deadline>): void {
+  const deadlines = getDeadlines();
+  const index = deadlines.findIndex(d => d.id === id);
+  if (index !== -1) {
+    deadlines[index] = { ...deadlines[index], ...updates };
+    localStorage.setItem('studyflow_deadlines', JSON.stringify(deadlines));
+  }
+}
+
+// ============================================
+// DAILY LOG FUNCTIONS
+// ============================================
+
+export function getDailyLogs(): DailyLog[] {
+  const stored = localStorage.getItem('studyflow_daily_logs');
+  if (!stored) return [];
+  return JSON.parse(stored);
+}
+
+export function saveDailyLog(log: DailyLog): void {
+  const logs = getDailyLogs();
+  const filtered = logs.filter(l => l.date !== log.date);
+  filtered.push(log);
+  filtered.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  localStorage.setItem('studyflow_daily_logs', JSON.stringify(filtered));
+}
+
+export function getTodayLog(): DailyLog | null {
+  const today = new Date().toISOString().split('T')[0];
+  const logs = getDailyLogs();
+  return logs.find(l => l.date === today) || null;
+}
+
+export function updateTodayCompletedHours(hours: number): void {
+  const today = getTodayLog();
+  if (today) {
+    today.completedHours = hours;
+    saveDailyLog(today);
+  } else {
+    saveDailyLog({
+      date: new Date().toISOString().split('T')[0],
+      plannedHours: 0,
+      completedHours: hours,
+      energyLevel: 'medium',
+      tasksDone: []
+    });
+  }
+}
+
+// ============================================
+// USER PREFERENCES FUNCTIONS
+// ============================================
+
+export function getUserPreferences(): UserPreferences {
+  const stored = localStorage.getItem('studyflow_preferences');
+  if (!stored) {
+    return {
+      wakeTime: '09:00',
+      sleepTime: '23:00',
+      defaultStudyHours: 4
+    };
+  }
+  return JSON.parse(stored);
+}
+
+export function saveUserPreferences(prefs: UserPreferences): void {
+  localStorage.setItem('studyflow_preferences', JSON.stringify(prefs));
+}
+
+// ============================================
+// HELPER FUNCTIONS
+// ============================================
+
+export function clearAllData(): void {
+  localStorage.removeItem('studyflow_deadlines');
+  localStorage.removeItem('studyflow_daily_logs');
+  localStorage.removeItem('studyflow_preferences');
+  console.log('All StudyFlow data cleared!');
+}
+
+export function getStudyStreak(): number {
+  const logs = getDailyLogs();
+  let streak = 0;
+  const today = new Date().toISOString().split('T')[0];
+  
+  const todayLog = logs.find(l => l.date === today);
+  if (!todayLog || todayLog.completedHours === 0) {
+    return 0;
+  }
+  
+  streak = 1;
+  for (let i = 1; i <= 30; i++) {
+    const checkDate = new Date();
+    checkDate.setDate(checkDate.getDate() - i);
+    const dateStr = checkDate.toISOString().split('T')[0];
+    const log = logs.find(l => l.date === dateStr);
+    if (log && log.completedHours > 0) {
+      streak++;
+    } else {
+      break;
+    }
+  }
+  return streak;
+}

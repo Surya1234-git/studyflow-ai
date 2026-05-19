@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StudyFlow AI
 
-## Getting Started
+**Your Student Survival OS** — Built for RentIts Global Hackathon 2026
 
-First, run the development server:
+## Problem
+Students struggle with assignment overload, inconsistent studying, and burnout. Existing apps are too complex or require too much manual input.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Solution
+StudyFlow AI combines deadline management, AI-powered daily planning, focus tools, and burnout detection in one simple interface.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Features
+| Feature | Description |
+|---------|-------------|
+| 📋 Deadline Manager | Add, prioritize, and track assignments |
+| 🤖 AI Daily Planner | Generates realistic schedules based on energy level |
+| 🍅 Pomodoro Timer | 25-min focus sessions + "Start small" anti-procrastination button |
+| 📊 Study Heatmap | Visualizes 30 days of study consistency |
+| ⚠️ Burnout Detector | Warns after 3+ days of no study, suggests rest |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tracks
+- ✅ Clarity Track
+- ✅ Safety & Wellbeing Track  
+- ✅ Systems Track
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Tech Stack
+- Next.js
+- TypeScript
+- Tailwind CSS
+- LocalStorage (no login required)
 
-## Learn More
+## Honest Trade-Offs
+- No login (uses localStorage instead)
+- No cloud sync (MVP focused on core experience)
+- No mobile app (but works on phone browsers)
 
-To learn more about Next.js, take a look at the following resources:
+## Demo
+[Add your Vercel link here after deploying]
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Built For
+RentIts Global Hackathon 2026 — Learn, build, showcase practical skills.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Author
+Built in 48 hours for the async-first hackathon.
